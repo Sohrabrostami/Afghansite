@@ -1,0 +1,41 @@
+/* فونت فارسی و فونت کد */
+@import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazir-font@v30.1.0/dist/font-face.css');
+@import url('https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/fira_code.css');
+body { font-family: 'Vazir', sans-serif; line-height: 1.6; }
+.red-text { color: #f87171; font-weight: bold; }
+.green-text { color: #34d399; font-style: italic; }
+.blue-text { color: #3b82f6; text-decoration: underline; }
+
+/* برای کدها */
+pre, code { font-family: 'Fira Code', monospace; font-size: 14px; }
+
+
+/* ادیتور Toast UI */
+.toastui-editor-contents {
+  font-family: 'Vazir', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  background-color: #1e1e1e;
+  color: #fff;
+}
+
+/* کد بلاک */
+.toastui-editor-contents pre code {
+  font-family: 'Fira Code', monospace;
+  font-size: 14px;
+  background-color: #2d2d2d;
+  color: #f8f8f2;
+  padding: 8px;
+  border-radius: 5px;
+  display: block;
+  overflow-x: auto;
+}
+
+/* کد خطی */
+.toastui-editor-contents code {
+  background-color: #3c3c3c;
+  color: #f8f8f2;
+  padding: 2px 4px;
+  border-radius: 3px;
+  font-family: 'Fira Code', monospace;
+}

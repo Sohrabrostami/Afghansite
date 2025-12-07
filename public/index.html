@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>وبلاگ فارسی - نسخه نهایی قابل اجرا</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{font-family:'Vazirmatn',sans-serif;background:#fff;margin:0;padding:0;line-height:1.7;color:#222;text-align:right}
+.container{max-width:1100px;margin:0 auto;padding:20px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.logo{font-weight:700;font-size:24px;display:flex;align-items:center;gap:6px}
+.search-bar{display:flex;align-items:center;gap:8px}
+.search-bar input{padding:8px 12px;border:1px solid #ddd;border-radius:8px;min-width:200px}
+.btn{padding:8px 14px;border:none;border-radius:8px;cursor:pointer;font-family:'Vazirmatn';transition:.3s}
+.btn-primary{background:#3498db;color:#fff}
+.btn-primary:hover{background:#2d83c7}
+.admin-toggle{position:fixed;top:15px;left:15px;z-index:1000}
+.admin-panel{background:#f8f9fa;border:1px solid #e0e0e0;padding:16px;border-radius:8px;margin-bottom:20px}
+.form-group{margin-bottom:12px}
+.form-group label{display:block;margin-bottom:5px;font-weight:600}
+input[type=text],input[type=password],textarea,select{width:100%;padding:8px;border:1px solid #ddd;border-radius:8px;font-family:'Vazirmatn'}
+.blog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{background:#fff;border-radius:10px;padding:14px;box-shadow:0 4px 10px rgba(0,0,0,0.08)}
+.card h3{margin:0 0 6px 0}
+.small{font-size:13px;color:#777}
+.editor-toolbar{display:flex;flex-wrap:wrap;gap:6px;background:#fff;border:1px solid #ddd;border-radius:8px;padding:6px;margin-bottom:8px}
+.editor-content{min-height:250px;border:1px solid #ddd;border-radius:8px;padding:10px;background:#fff;outline:none}
+.image-preview{max-width:100%;height:160px;object-fit:cover;border-radius:8px;margin-top:8px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:2000}
+.modal-inner{background:#fff;padding:20px;border-radius:10px;max-width:800px;width:95%;max-height:90%;overflow:auto}
+@media(max-width:720px){.header{flex-direction:column;gap:10px}.search-bar input{min-width:140px}}
+</style>
+<noscript><div style="padding:40px;text-align:center;color:red;font-weight:bold">⚠️ مرورگر شما جاوااسکریپت را پشتیبانی نمی‌کند. لطفاً فعال کنید.</div></noscript>
+</head>
+<body>
+<div class="container">
+<button class="btn btn-primary admin-toggle" id="toggleBtn">ورود به پنل مدیریت</button>
+<header class="header">
+<div class="logo">📚 وبلاگ فارسی</div>
+<div class="search-bar">
+<input type="text" id="search" placeholder="جستجو در مقالات..."/>
+<button class="btn btn-primary" id="searchBtn">🔍</button>
+</div>
+</header>
+
+<main>
+<div id="adminPanel" class="admin-panel" style="display:none">
+<h3>ورود ادمین</h3>
+<div class="form-group"><label>نام کاربری</label><input id="adminUser" type="text" placeholder="admin"></div>
+<div class="form-group"><label>رمز عبور</label><input id="adminPass" type="password" placeholder="admin123"></div>
+<button class="btn btn-primary" id="loginBtn">ورود</button>
+<button class="btn" id="logoutBtn" style="display:none">خروج</button>
+<p id="loginMsg" style="color:red;font-size:13px"></p>
+
+<div id="editorArea" style="display:none">
+<hr>
+<h3 id="editorTitle">افزودن مقاله جدید</h3>
+<div class="form-group"><label>عنوان</label><input id="postTitle" type="text"></div>
+<div class="form-group"><label>خلاصه</label><textarea id="postExcerpt" rows="2"></textarea></div>
+<div class="form-group"><label>دسته‌بندی</label>
+<select id="postCategory"><option>تکنولوژی</option><option>طراحی</option><option>بازاریابی</option></select></div>
+<div class="form-group"><label>تصویر</label><input type="file" id="postImage" accept="image/*"/><img id="imgPreview" class="image-preview" style="display:none"/></div>
+<div class="form-group">
+<div class="editor-toolbar">
+<button data-cmd="bold">B</button>
+<button data-cmd="italic">I</button>
+<button data-cmd="underline">U</button>
+<select id="headingSel"><option value="">پاراگراف</option><option value="h1">H1</option><option value="h2">H2</option><option value="h3">H3</option></select>
+<input type="color" id="colorSel">
+</div>
+<div id="editor" class="editor-content" contenteditable="true"></div>
+</div>
+<button class="btn btn-primary" id="saveBtn">انتشار</button>
+<button class="btn" id="cancelBtn" style="display:none">انصراف</button>
+</div>
+</div>
+
+<h2>📰 مقالات</h2>
+<div id="posts" class="blog-grid"></div>
+<div id="noPosts" style="display:none;margin-top:20px;text-align:center">مقاله‌ای یافت نشد</div>
+</main>
+</div>
+
+<script>
+(function(){
+const postsEl=document.getElementById('posts');
+const noPosts=document.getElementById('noPosts');
+const search=document.getElementById('search');
+const searchBtn=document.getElementById('searchBtn');
+const toggleBtn=document.getElementById('toggleBtn');
+const adminPanel=document.getElementById('adminPanel');
+const loginBtn=document.getElementById('loginBtn');
+const logoutBtn=document.getElementById('logoutBtn');
+const loginMsg=document.getElementById('loginMsg');
+const editorArea=document.getElementById('editorArea');
+const title=document.getElementById('postTitle');
+const excerpt=document.getElementById('postExcerpt');
+const cat=document.getElementById('postCategory');
+const editor=document.getElementById('editor');
+const img=document.getElementById('postImage');
+const imgPrev=document.getElementById('imgPreview');
+const colorSel=document.getElementById('colorSel');
+const headingSel=document.getElementById('headingSel');
+const saveBtn=document.getElementById('saveBtn');
+const cancelBtn=document.getElementById('cancelBtn');
+let isAdmin=false;let editId=null;let imgData="";
+let posts=[
+{id:1,title:"آموزش React",excerpt:"یادگیری React از صفر",content:"<p>React یک کتابخانه جاوااسکریپتی برای رابط کاربری است.</p>",category:"تکنولوژی",date:"۱۴۰۳/۰۸/۱۵"},
+{id:2,title:"اصول طراحی UI/UX",excerpt:"راهنمای سریع طراحی",content:"<p>طراحی تجربه کاربری مؤثر...</p>",category:"طراحی",date:"۱۴۰۳/۰۸/۱۰"}
+];
+
+function render(list){
+postsEl.innerHTML="";
+(list||posts).forEach(p=>{
+const div=document.createElement('div');
+div.className='card';
+div.innerHTML=`<h3>${p.title}</h3><div class="small">${p.category} • ${p.date}</div><p>${p.excerpt}</p>
+<button class="btn btn-primary" onclick="view(${p.id})">مطالعه</button>
+${isAdmin?`<button class='btn' onclick='edit(${p.id})'>ویرایش</button><button class='btn' style='background:#e74c3c;color:#fff' onclick='del(${p.id})'>حذف</button>`:''}`;
+postsEl.appendChild(div);
+});
+noPosts.style.display=(list||posts).length? 'none':'block';
+}
+window.view=id=>{
+const p=posts.find(x=>x.id==id);
+if(!p)return;
+const m=document.createElement('div');
+m.className='modal';
+m.innerHTML=`<div class='modal-inner'><button class='btn' onclick='this.closest(".modal").remove()'>بستن</button><h2>${p.title}</h2><div class='small'>${p.category} • ${p.date}</div><hr>${p.content}</div>`;
+document.body.appendChild(m);
+}
+window.del=id=>{if(confirm('حذف شود؟')){posts=posts.filter(x=>x.id!=id);render();}}
+window.edit=id=>{
+const p=posts.find(x=>x.id==id);if(!p)return;
+editId=id;
+title.value=p.title;excerpt.value=p.excerpt;cat.value=p.category;editor.innerHTML=p.content;
+editorArea.scrollIntoView({behavior:'smooth'});
+cancelBtn.style.display='inline-block';saveBtn.textContent='ذخیره تغییرات';
+}
+saveBtn.onclick=()=>{
+const t=title.value.trim(),e=excerpt.value.trim(),c=editor.innerHTML.trim();if(!t||!c)return alert('عنوان یا محتوا خالی است');
+if(editId){let p=posts.find(x=>x.id==editId);Object.assign(p,{title:t,excerpt:e,category:cat.value,content:c});editId=null;cancelBtn.style.display='none';saveBtn.textContent='انتشار';}
+else posts.unshift({id:Date.now(),title:t,excerpt:e,content:c,category:cat.value,date:new Date().toLocaleDateString('fa-IR')});
+title.value=excerpt.value=editor.innerHTML='';render();
+};
+cancelBtn.onclick=()=>{editId=null;cancelBtn.style.display='none';saveBtn.textContent='انتشار';title.value=excerpt.value=editor.innerHTML='';}
+img.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=x=>{imgData=x.target.result;imgPrev.src=imgData;imgPrev.style.display='block';};r.readAsDataURL(f);}
+colorSel.oninput=()=>document.execCommand('foreColor',false,colorSel.value);
+headingSel.onchange=()=>document.execCommand('formatBlock',false,headingSel.value||'p');
+document.querySelector('.editor-toolbar').onclick=e=>{if(e.target.dataset.cmd)document.execCommand(e.target.dataset.cmd,false,null);}
+toggleBtn.onclick=()=>{adminPanel.style.display=adminPanel.style.display==='none'?'block':'none';};
+loginBtn.onclick=()=>{
+const u=document.getElementById('adminUser').value,p=document.getElementById('adminPass').value;
+if(u==='admin'&&p==='admin123'){isAdmin=true;loginMsg.textContent='ورود موفق';editorArea.style.display='block';logoutBtn.style.display='inline-block';loginBtn.style.display='none';render();}
+else loginMsg.textContent='نام کاربری یا رمز اشتباه است';
+};
+logoutBtn.onclick=()=>{isAdmin=false;editorArea.style.display='none';logoutBtn.style.display='none';loginBtn.style.display='inline-block';loginMsg.textContent='';render();};
+searchBtn.onclick=()=>{
+const q=search.value.trim().toLowerCase();if(!q){render();return;}
+const f=posts.filter(p=>(p.title+p.excerpt+p.content).toLowerCase().includes(q));render(f);
+};
+render();
+})();
+</script>
+</body>
+</html>

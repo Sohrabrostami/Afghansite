@@ -1,0 +1,109 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary-color: #6d28d9;
+  --primary-color-dark: #5b21b6;
+  --secondary-color: #ffffff;
+  --accent-color: #f472b6;
+  --text-color: #0f172a;
+  --muted-text-color: #475569;
+  --surface-color: #f8fafc;
+  --card-color: #ffffff;
+  --border-color: #e2e8f0;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Vazirmatn", "Inter", system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  background: var(--surface-color);
+  color: var(--text-color);
+  min-height: 100vh;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  direction: rtl;
+  text-align: right;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-semibold text-slate-900;
+  }
+
+  p {
+    @apply text-slate-700;
+  }
+
+  .prose {
+    @apply max-w-none text-slate-800;
+  }
+
+  .prose h1,
+  .prose h2,
+  .prose h3,
+  .prose h4 {
+    @apply text-slate-900 font-semibold;
+  }
+
+  .prose a {
+    @apply text-violet-600 underline;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-300 hover:text-violet-600 hover:shadow-md;
+  }
+
+  .btn-primary {
+    @apply border-transparent bg-violet-600 text-white hover:bg-violet-500;
+  }
+
+  .btn.ghost {
+    @apply border-violet-200 bg-transparent text-violet-600 hover:bg-violet-50;
+  }
+
+  .btn-danger {
+    @apply border-transparent bg-rose-600 text-white hover:bg-rose-500;
+  }
+
+  .card {
+    @apply rounded-2xl border border-slate-100 bg-white/80 p-6 shadow-sm backdrop-blur;
+  }
+
+  .section-title {
+    @apply text-2xl font-semibold text-slate-900;
+  }
+}
+
+
